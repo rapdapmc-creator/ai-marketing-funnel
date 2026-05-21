@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Marketing Funnel — Live Demo</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  background: #0F1626;
+  color: #fff;
+  min-height: 100vh;
+  padding: 0 0 60px;
+}
+
+/* ── HEADER ── */
+.header {
+  background: linear-gradient(135deg, #1A2040 0%, #0F1626 100%);
+  border-bottom: 1px solid rgba(108,79,191,0.3);
+  padding: 24px 20px 20px;
+  text-align: center;
+}
+.header h1 { font-size: 24px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.header p  { font-size: 13px; color: #8888AA; }
+
+/* ── SECTION LABELS ── */
+.section-wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+.section-title {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
+  color: #8888AA; text-transform: uppercase;
+  margin: 28px 0 12px; padding-left: 2px;
+  display: flex; align-items: center; gap: 8px;
+}
+.section-title::after {
+  content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.06);
+}
+
+/* ── STAGE TABS ── */
+.stage-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+.stage-tab {
+  flex: 1; min-width: 100px;
+  padding: 10px 8px;
+  border-radius: 8px;
+  border: 0.5px solid rgba(255,255,255,0.1);
+  background: #1A2040;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s ease;
+}
+.stage-tab:hover { border-color: rgba(108,79,191,0.5); transform: translateY(-1px); }
+.stage-tab.active { border-color: var(--c); background: rgba(255,255,255,0.05); }
+.stage-tab .num {
+  width: 24px; height: 24px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: #fff;
+  background: var(--c); margin: 0 auto 6px;
+}
+.stage-tab .name { font-size: 12px; font-weight: 500; color: #CCCCDD; }
+.stage-tab .role { font-size: 10px; color: #8888AA; margin-top: 2px; }
+
+/* ── STAGE PANEL ── */
+.stage-panel { display: none; animation: fadeIn 0.2s ease; }
+.stage-panel.show { display: block; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(6px) } to { opacity:1; transform:translateY(0) } }
+
+.info-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  margin-bottom: 4px;
+}
+@media(max-width:500px){ .info-grid { grid-template-columns: 1fr; } }
+
+.info-card {
+  background: #1A2040; border-radius: 8px;
+  padding: 14px 16px; border: 0.5px solid rgba(255,255,255,0.08);
+}
+.info-card .lbl {
+  font-size: 9px; font-weight: 700; letter-spacing: 0.1em;
+  color: #8888AA; text-transform: uppercase; margin-bottom: 8px;
+}
+.info-card p { font-size: 12px; color: #CCCCDD; line-height: 1.65; }
+.info-card .pill {
+  display: inline-block; font-size: 10px; padding: 2px 9px;
+  border-radius: 20px; margin-top: 8px; margin-right: 4px;
+  background: rgba(108,79,191,0.22); color: #B8AAEE;
+}
+
+/* ── DIVIDER ── */
+.divider {
+  border: none; border-top: 1px solid rgba(108,79,191,0.2);
+  margin: 28px 0;
+}
+
+/* ── LIVE DEMO ── */
+.demo-header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
+}
+.demo-header h2 { font-size: 17px; font-weight: 600; color: #fff; }
+.demo-badge {
+  font-size: 11px; padding: 3px 12px; border-radius: 20px;
+  background: rgba(29,158,117,0.25); color: #7FDDBA; font-weight: 500;
+}
+
+/* Stage nav pills */
+.nav-pills { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 16px; }
+.np {
+  font-size: 11px; padding: 4px 12px; border-radius: 20px;
+  border: 0.5px solid rgba(255,255,255,0.12);
+  background: #1A2040; color: #8888AA; cursor: pointer;
+  transition: all 0.15s;
+}
+.np.active { background: #6C4FBF; border-color: #6C4FBF; color: #fff; font-weight: 500; }
+.np.done   { background: rgba(29,158,117,0.2); border-color: rgba(29,158,117,0.4); color: #7FDDBA; }
+
+/* Demo card */
+.demo-card {
+  background: #1A2040; border-radius: 12px;
+  border: 0.5px solid rgba(255,255,255,0.1);
+  overflow: hidden; margin-bottom: 6px;
+}
+.demo-card-head {
+  padding: 12px 18px; border-bottom: 0.5px solid rgba(255,255,255,0.07);
+  display: flex; align-items: center; gap: 10px;
+}
+.demo-card-head .dot {
+  width: 26px; height: 26px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: #fff; flex-shrink: 0;
+}
+.demo-card-head .title { font-size: 14px; font-weight: 600; color: #fff; }
+.demo-card-head .sub   { font-size: 11px; color: #8888AA; margin-top: 1px; }
+.demo-card-body { padding: 18px; }
+
+/* Ad card */
+.ad-card {
+  border: 0.5px solid rgba(255,255,255,0.12); border-radius: 8px;
+  overflow: hidden; max-width: 310px; margin-bottom: 12px;
+}
+.ad-img {
+  height: 100px; background: #6C4FBF;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600; color: #fff;
+}
+.ad-body { padding: 12px; background: #fff; }
+.ad-body p { font-size: 12px; color: #111; line-height: 1.5; margin-bottom: 8px; }
+.ad-body .sp { font-size: 10px; color: #888; margin-bottom: 8px; }
+.ad-cta {
+  display: inline-block; background: #6C4FBF; color: #fff;
+  font-size: 12px; font-weight: 600; padding: 6px 14px;
+  border-radius: 6px; cursor: pointer; border: none;
+}
+.ad-cta:hover { background: #534AB7; }
+
+/* Landing page mockup */
+.lp-mock {
+  background: #fff; border-radius: 8px; padding: 18px;
+  margin-bottom: 12px;
+}
+.lp-mock h3 { font-size: 17px; font-weight: 700; color: #0F1626; margin-bottom: 6px; }
+.lp-mock p  { font-size: 12px; color: #555; margin-bottom: 12px; line-height: 1.5; }
+.trust-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.trust-pill {
+  font-size: 11px; padding: 3px 10px; border-radius: 20px;
+  background: #f0f0f0; color: #444;
+}
+.trust-pill.green  { background: #e6f7f0; color: #1D9E75; }
+.trust-pill.blue   { background: #e6f0fb; color: #2266AA; }
+.trust-pill.purple { background: #f0eeff; color: #6C4FBF; }
+
+/* Form */
+.field { margin-bottom: 12px; }
+.field label { display: block; font-size: 11px; color: #8888AA; margin-bottom: 4px; }
+.field input, .field select {
+  width: 100%; font-size: 13px; padding: 9px 11px;
+  border-radius: 8px; border: 0.5px solid rgba(255,255,255,0.15);
+  background: #0F1626; color: #fff;
+}
+.field input:focus, .field select:focus {
+  outline: none; border-color: #6C4FBF;
+}
+.field select option { background: #0F1626; }
+
+.submit-btn {
+  width: 100%; padding: 11px; background: #6C4FBF; color: #fff;
+  font-size: 14px; font-weight: 600; border: none;
+  border-radius: 8px; cursor: pointer; margin-top: 4px; transition: background 0.15s;
+}
+.submit-btn:hover { background: #534AB7; }
+
+/* Score */
+.score-wrap { margin-top: 16px; display: none; }
+.score-row  { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.score-label { font-size: 13px; font-weight: 600; color: #fff; }
+.tag { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; }
+.tag-hot  { background: rgba(192,57,43,0.25); color: #F5A0A0; }
+.tag-warm { background: rgba(212,146,10,0.25); color: #FAC775; }
+.tag-cold { background: rgba(136,136,170,0.15); color: #BBBBCC; }
+.bar-bg   { height: 10px; border-radius: 5px; background: rgba(255,255,255,0.08); margin-bottom: 5px; }
+.bar-fill { height: 10px; border-radius: 5px; transition: width 1.2s ease; width: 0%; }
+.score-num { font-size: 11px; color: #8888AA; }
+.crit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; }
+.crit-row  {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 10px; border-radius: 7px; font-size: 11px;
+}
+.crit-row.pass { background: rgba(29,158,117,0.15); color: #7FDDBA; }
+.crit-row.fail { background: rgba(192,57,43,0.12); color: #F5A0A0; }
+.routing-box {
+  margin-top: 12px; padding: 12px 14px;
+  border-radius: 8px; border: 0.5px solid rgba(255,255,255,0.1);
+  display: none;
+}
+.routing-lbl { font-size: 9px; font-weight: 700; letter-spacing: 0.1em; color: #8888AA; text-transform: uppercase; margin-bottom: 6px; }
+.routing-box p { font-size: 12px; color: #CCCCDD; line-height: 1.65; }
+
+/* Email */
+.email-box {
+  background: #fff; border-radius: 8px; overflow: hidden; margin-bottom: 12px;
+}
+.email-head {
+  background: #f5f5f5; padding: 10px 14px;
+  border-bottom: 1px solid #e0e0e0; font-size: 11px; color: #555; line-height: 1.7;
+}
+.email-body { padding: 14px; font-size: 12px; color: #222; line-height: 1.75; }
+
+/* CRM table */
+.crm-box {
+  background: #fff; border-radius: 8px; overflow: hidden; margin-bottom: 12px;
+}
+.crm-head {
+  background: #f5f5f5; padding: 9px 14px;
+  font-size: 11px; font-weight: 600; color: #555;
+  border-bottom: 1px solid #e0e0e0;
+}
+.crm-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 14px; border-bottom: 1px solid #f0f0f0;
+  font-size: 12px;
+}
+.crm-row:last-child { border-bottom: none; }
+.crm-key   { color: #888; }
+.crm-val   { font-weight: 600; color: #111; text-align: right; }
+.crm-green { color: #1D9E75; font-weight: 600; }
+.crm-red   { color: #C0392B; font-weight: 600; }
+
+.ai-action {
+  background: rgba(108,79,191,0.12); border-radius: 8px;
+  padding: 12px 14px; border: 0.5px solid rgba(108,79,191,0.3);
+  margin-bottom: 12px;
+}
+.ai-action .lbl { font-size: 10px; font-weight: 700; color: #B8AAEE; letter-spacing: 0.06em; margin-bottom: 6px; text-transform: uppercase; }
+.ai-action p { font-size: 12px; color: #CCCCDD; line-height: 1.65; }
+
+/* Insight */
+.insight {
+  background: rgba(29,158,117,0.1); border-radius: 8px;
+  padding: 10px 14px; font-size: 12px; color: #7FDDBA;
+  line-height: 1.6; margin-top: 10px;
+}
+
+/* Next btn */
+.next-btn {
+  width: 100%; margin-top: 14px; padding: 11px;
+  background: transparent; border: 0.5px solid rgba(255,255,255,0.15);
+  border-radius: 8px; font-size: 12px; color: #CCCCDD;
+  cursor: pointer; transition: background 0.15s;
+}
+.next-btn:hover { background: rgba(255,255,255,0.05); }
+
+/* AI badge */
+.ai-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; padding: 3px 10px; border-radius: 20px;
+  background: rgba(108,79,191,0.22); color: #B8AAEE;
+  font-weight: 500; margin-bottom: 12px;
+}
+
+/* Timer pill */
+.timer-pill {
+  font-size: 11px; padding: 2px 10px; border-radius: 20px;
+  background: rgba(192,57,43,0.2); color: #F5A0A0; font-weight: 500;
+}
+
+/* Footer insight */
+.footer-insight {
+  max-width: 720px; margin: 24px auto 0; padding: 14px 20px;
+  border-radius: 8px; border: 0.5px dashed rgba(108,79,191,0.3);
+  font-size: 12px; color: #8888AA; text-align: center; line-height: 1.6;
+}
+.footer-insight strong { color: #B8AAEE; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🤖 The AI-Powered Marketing Funnel</h1>
+  <p>Explore each stage — then try the live demo below with your own details</p>
+</div>
+
+<div class="section-wrap">
+
+  <!-- STAGE OVERVIEW TABS -->
+  <div class="section-title">Five stages — click to explore</div>
+
+  <div class="stage-tabs">
+    <div class="stage-tab" style="--c:#6C4FBF" onclick="showStage(1)" id="tab1">
+      <div class="num">1</div>
+      <div class="name">Social Ad</div>
+      <div class="role">Copy + targeting</div>
+    </div>
+    <div class="stage-tab" style="--c:#1D9E75" onclick="showStage(2)" id="tab2">
+      <div class="num">2</div>
+      <div class="name">Landing Page</div>
+      <div class="role">Personalisation</div>
+    </div>
+    <div class="stage-tab" style="--c:#D4920A" onclick="showStage(3)" id="tab3">
+      <div class="num">3</div>
+      <div class="name">Lead Capture</div>
+      <div class="role">Score + route</div>
+    </div>
+    <div class="stage-tab" style="--c:#D85A30" onclick="showStage(4)" id="tab4">
+      <div class="num">4</div>
+      <div class="name">Follow-up</div>
+      <div class="role">Speed + tone</div>
+    </div>
+    <div class="stage-tab" style="--c:#8B6FD4" onclick="showStage(5)" id="tab5">
+      <div class="num">5</div>
+      <div class="name">CRM + Close</div>
+      <div class="role">Next action</div>
+    </div>
+  </div>
+
+  <!-- STAGE 1 PANEL -->
+  <div class="stage-panel" id="sp1">
+    <div class="info-grid">
+      <div class="info-card"><div class="lbl">What AI does</div>
+        <p>Generates 10+ headline and body variants from one brief. Tests all simultaneously and shifts budget toward the version converting best.</p>
+        <span class="pill">Meta Advantage+</span><span class="pill">Claude / ChatGPT</span>
+      </div>
+      <div class="info-card"><div class="lbl">Live prompt to try</div>
+        <p><em>"Write 3 Instagram ad headline variants for a Black Friday campaign. Target: UK, 25–35, interested in sustainability. Make each feel tonally different."</em></p>
+      </div>
+      <div class="info-card"><div class="lbl">Why it matters</div>
+        <p>What used to take a copywriter a day takes 10 seconds. The marketer's job is now knowing what brief to give — not what words to write.</p>
+      </div>
+      <div class="info-card"><div class="lbl">Key stat</div>
+        <p>73% of marketing teams now use generative AI. Teams that do not are competing at a structural disadvantage.</p>
+        <span class="pill">Gartner, 2025</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE 2 PANEL -->
+  <div class="stage-panel" id="sp2">
+    <div class="info-grid">
+      <div class="info-card"><div class="lbl">What AI does</div>
+        <p>Swaps headline, image, social proof, and CTA based on which ad the visitor clicked and which audience they belong to. Every visitor sees a personalised page.</p>
+        <span class="pill">Unbounce Smart Traffic</span><span class="pill">Instapage</span>
+      </div>
+      <div class="info-card"><div class="lbl">Message match example</div>
+        <p>Ad says: <em>"Double your leads in 90 days"</em></p>
+        <br><p>Page headline: <em>"More leads. Less waste. In 90 days or your money back."</em></p>
+      </div>
+      <div class="info-card"><div class="lbl">The numbers</div>
+        <p>Standard page: 1.8% conversion, £46 per lead.<br><br>AI optimised: 3.4% conversion, £24 per lead. Same budget. Same traffic. Nearly double the revenue.</p>
+      </div>
+      <div class="info-card"><div class="lbl">Biggest impact factor</div>
+        <p>The headline accounts for over 80% of whether a visitor reads on or leaves. AI tests every variant and finds the winner within 48 hours.</p>
+        <span class="pill">Unbounce Benchmark Report</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE 3 PANEL -->
+  <div class="stage-panel" id="sp3">
+    <div class="info-grid">
+      <div class="info-card"><div class="lbl">What AI does</div>
+        <p>The instant someone clicks submit, AI reads every field, calculates a score out of 100, and routes the contact to the right workflow automatically. Under one second.</p>
+        <span class="pill">HubSpot Breeze AI</span><span class="pill">Zapier</span>
+      </div>
+      <div class="info-card"><div class="lbl">Scoring rules</div>
+        <p>Business email: +25 pts<br>Company 51–200 employees: +18 pts<br>High-value challenge: +20 pts<br>Free email (Gmail etc): −15 pts<br>Under 10 employees: +4 pts</p>
+      </div>
+      <div class="info-card"><div class="lbl">Three routing paths</div>
+        <p><strong style="color:#F5A0A0">HOT (80–100)</strong> — senior rep notified instantly, call within 15 mins.<br><br><strong style="color:#FAC775">WARM (40–79)</strong> — 5-email nurture sequence begins.<br><br><strong style="color:#BBBBCC">COLD (0–39)</strong> — monthly newsletter only.</p>
+      </div>
+      <div class="info-card"><div class="lbl">Form length matters</div>
+        <p>Every extra field cuts completions by ~11%. Keep it to 4 fields. AI scoring makes up for the missing data by reading what people do give you.</p>
+        <span class="pill">Nielsen Norman Group</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE 4 PANEL -->
+  <div class="stage-panel" id="sp4">
+    <div class="info-grid">
+      <div class="info-card"><div class="lbl">What AI does</div>
+        <p>A personalised email fires automatically within 4 minutes of form submission. It uses the lead's name, references their company size, and mirrors the language of the ad they clicked.</p>
+        <span class="pill">HubSpot Workflows</span><span class="pill">Claude for copy</span>
+      </div>
+      <div class="info-card"><div class="lbl">The critical stat</div>
+        <p>Leads followed up within 5 minutes are <strong style="color:#FAC775">100 times</strong> more likely to convert than those contacted after 30 minutes. AI makes sub-5-minute response the automatic default.</p>
+        <span class="pill">Harvard Business Review</span>
+      </div>
+      <div class="info-card"><div class="lbl">Example email opening</div>
+        <p><em>"Hi Sarah — you're booked in. Given that you're working with a team of 51–200, I've already looked at a few quick wins specifically for that scale."</em></p>
+      </div>
+      <div class="info-card"><div class="lbl">How it is built</div>
+        <p>Write the email in Claude. Save it in HubSpot. Set a workflow trigger: contact created. HubSpot fires the email and personalises name and company size automatically.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE 5 PANEL -->
+  <div class="stage-panel" id="sp5">
+    <div class="info-grid">
+      <div class="info-card"><div class="lbl">What the rep sees</div>
+        <p>Name, email, company size, lead score, source, and whether they opened the follow-up email and how quickly — all before the rep has done a single thing.</p>
+        <span class="pill">HubSpot CRM</span><span class="pill">Salesforce Einstein</span>
+      </div>
+      <div class="info-card"><div class="lbl">AI next best action</div>
+        <p><em>"Sarah opened the email within 9 minutes — strong intent signal. Call her now rather than waiting for the scheduled session. Suggested opener: reference the lead leakage stat."</em></p>
+      </div>
+      <div class="info-card"><div class="lbl">The full journey time</div>
+        <p>Ad click → scored lead → personalised email → AI action prompt for the rep: <strong style="color:#B8AAEE">under 6 minutes</strong>. No human involved until this moment.</p>
+      </div>
+      <div class="info-card"><div class="lbl">Enrichment tools</div>
+        <p>Clay and Apollo automatically add company revenue, LinkedIn profile, and technology stack to the record. The rep walks in knowing the context without any manual research.</p>
+        <span class="pill">Clay</span><span class="pill">Apollo</span>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- LIVE INTERACTIVE DEMO -->
+  <div class="demo-header">
+    <h2>Live demo — walk through it yourself</h2>
+    <span class="demo-badge">Interactive</span>
+  </div>
+  <p style="font-size:12px;color:#8888AA;margin-bottom:16px">Enter your own details below and watch AI score and route you in real time</p>
+
+  <div class="nav-pills">
+    <span class="np active" id="n1">1 Social ad</span>
+    <span class="np" id="n2">2 Landing page</span>
+    <span class="np" id="n3">3 Lead capture</span>
+    <span class="np" id="n4">4 Follow-up</span>
+    <span class="np" id="n5">5 CRM + close</span>
+  </div>
+
+  <!-- DEMO STAGE 1 -->
+  <div id="d1">
+    <div class="demo-card">
+      <div class="demo-card-head">
+        <div class="dot" style="background:#6C4FBF">1</div>
+        <div><div class="title">Social ad — prospect sees this on Instagram</div>
+             <div class="sub">AI wrote 12 variants; this one is winning at 3.8% CTR</div></div>
+      </div>
+      <div class="demo-card-body">
+        <span class="ai-badge">AI-generated copy + audience targeting</span>
+        <div class="ad-card">
+          <div class="ad-img">Sustainable Brand Co.</div>
+          <div class="ad-body">
+            <p><strong>Stop overpaying for marketing that doesn't work.</strong><br>See how 200+ brands doubled their leads in 90 days — without doubling their budget.</p>
+            <div class="sp">Sponsored · Marketing Tools</div>
+            <button class="ad-cta" onclick="goDemo(2)">Learn more →</button>
+          </div>
+        </div>
+        <div class="insight">AI tested headline, image, and CTA combinations against your target audience (25–40, SME marketers, UK). This variant won in 48 hours.</div>
+        <button class="next-btn" onclick="goDemo(2)">Prospect clicks the ad — next stage ↗</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEMO STAGE 2 -->
+  <div id="d2" style="display:none">
+    <div class="demo-card">
+      <div class="demo-card-head">
+        <div class="dot" style="background:#1D9E75">2</div>
+        <div><div class="title">Landing page — AI personalised in real time</div>
+             <div class="sub">Headline adapted based on ad variant clicked + device type</div></div>
+      </div>
+      <div class="demo-card-body">
+        <span class="ai-badge">Dynamic personalisation + A/B testing</span>
+        <div class="lp-mock">
+          <h3>Double your leads without doubling your spend</h3>
+          <p>Join 200+ SME marketers who stopped guessing and started growing. Get your free 15-minute strategy session today.</p>
+          <div class="trust-pills">
+            <span class="trust-pill green">Free session</span>
+            <span class="trust-pill blue">No credit card</span>
+            <span class="trust-pill purple">Cancel anytime</span>
+          </div>
+        </div>
+        <div class="insight">Tools like Unbounce and Instapage use AI to swap headlines, social proof, and CTAs based on where the visitor came from — before they have even scrolled.</div>
+        <button class="next-btn" onclick="goDemo(3)">Prospect decides to sign up — next stage ↗</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEMO STAGE 3 -->
+  <div id="d3" style="display:none">
+    <div class="demo-card">
+      <div class="demo-card-head">
+        <div class="dot" style="background:#D4920A">3</div>
+        <div><div class="title">Lead capture — form submit</div>
+             <div class="sub">AI scores and routes the lead the moment they click submit</div></div>
+      </div>
+      <div class="demo-card-body">
+        <span class="ai-badge">Instant qualification + lead scoring</span>
+        <div class="field"><label>First name</label><input id="fname" type="text" placeholder="Your name" value="Sarah"/></div>
+        <div class="field"><label>Work email address</label><input id="femail" type="email" placeholder="your@company.com" value="sarah@retailco.uk"/></div>
+        <div class="field"><label>Company size</label>
+          <select id="fsize">
+            <option value="1">1 to 10 employees</option>
+            <option value="2">11 to 50 employees</option>
+            <option value="3" selected>51 to 200 employees</option>
+            <option value="4">201 to 500 employees</option>
+            <option value="5">500 or more employees</option>
+          </select>
+        </div>
+        <div class="field"><label>Biggest challenge right now</label>
+          <select id="fchallenge">
+            <option value="leads">Generating more leads</option>
+            <option value="convert" selected>Converting leads into customers</option>
+            <option value="retention">Retaining existing customers</option>
+            <option value="awareness">Building brand awareness</option>
+          </select>
+        </div>
+        <button class="submit-btn" onclick="submitLead()">Claim my free session →</button>
+        <div class="score-wrap" id="score-wrap">
+          <div class="score-row">
+            <span class="score-label">AI lead score</span>
+            <span class="tag" id="score-tag">Calculating...</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" id="score-bar"></div></div>
+          <div class="score-num" id="score-num">Score: 0 / 100</div>
+          <div class="crit-grid" id="crit-grid"></div>
+          <div class="routing-box" id="routing-box">
+            <div class="routing-lbl">Routing decision</div>
+            <p id="routing-text"></p>
+          </div>
+          <div class="insight" id="score-insight" style="display:none"></div>
+          <button class="next-btn" id="to-stage4" style="display:none" onclick="goDemo(4)">AI sends follow-up immediately — next stage ↗</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEMO STAGE 4 -->
+  <div id="d4" style="display:none">
+    <div class="demo-card">
+      <div class="demo-card-head">
+        <div class="dot" style="background:#D85A30">4</div>
+        <div>
+          <div class="title">Follow-up email — sent in 4 minutes</div>
+          <div class="sub" style="display:flex;align-items:center;gap:8px">
+            AI drafted, personalised, sent automatically
+            <span class="timer-pill">4:00 after submit</span>
+          </div>
+        </div>
+      </div>
+      <div class="demo-card-body">
+        <span class="ai-badge">Personalised outreach in minutes, not hours</span>
+        <div class="email-box">
+          <div class="email-head">
+            <div><strong>From:</strong> James at GrowthCo &lt;james@growthco.io&gt;</div>
+            <div><strong>To:</strong> <span id="email-to">sarah@retailco.uk</span></div>
+            <div><strong>Subject:</strong> Your free session is confirmed, <span id="email-name">Sarah</span></div>
+          </div>
+          <div class="email-body">
+            <p>Hi <span id="email-name2">Sarah</span>,</p><br>
+            <p>Brilliant — you're booked in. Given that you're working with a team of <span id="email-size">51–200</span>, I've already looked at a few quick wins we can cover in your session specifically for that scale.</p><br>
+            <p>Most companies at your stage leave 30–40% of their leads on the table simply because follow-up is too slow. We'll fix that in 15 minutes.</p><br>
+            <p>Your session is <strong>Thursday at 2pm</strong> — calendar invite on its way.</p><br>
+            <p>Talk soon,<br>James</p>
+          </div>
+        </div>
+        <div class="insight">Research consistently shows leads contacted within 5 minutes are dramatically more likely to convert than those contacted after an hour. AI makes sub-5-minute contact the default — not the exception.</div>
+        <button class="next-btn" onclick="goDemo(5)">Sarah opens the email — next stage ↗</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEMO STAGE 5 -->
+  <div id="d5" style="display:none">
+    <div class="demo-card">
+      <div class="demo-card-head">
+        <div class="dot" style="background:#8B6FD4">5</div>
+        <div><div class="title">CRM — sales rep sees everything, ready to close</div>
+             <div class="sub">AI surfaced the next best action before the rep even opened the record</div></div>
+      </div>
+      <div class="demo-card-body">
+        <span class="ai-badge">Next best action + reply drafting</span>
+        <div class="crm-box">
+          <div class="crm-head">Lead record — HubSpot CRM</div>
+          <div class="crm-row"><span class="crm-key">Name</span><span class="crm-val" id="crm-name">Sarah Mitchell</span></div>
+          <div class="crm-row"><span class="crm-key">Email</span><span class="crm-val" id="crm-email">sarah@retailco.uk</span></div>
+          <div class="crm-row"><span class="crm-key">Company size</span><span class="crm-val" id="crm-size">51–200 employees</span></div>
+          <div class="crm-row"><span class="crm-key">Lead score</span><span class="crm-val"><span class="crm-red" id="crm-score">84 / 100 — HOT</span></span></div>
+          <div class="crm-row"><span class="crm-key">Source</span><span class="crm-val">Instagram ad → landing page</span></div>
+          <div class="crm-row"><span class="crm-key">Email opened</span><span class="crm-val crm-green">Yes — 11 mins after send</span></div>
+        </div>
+        <div class="ai-action">
+          <div class="lbl">⚡ AI next best action</div>
+          <p id="crm-action">Sarah opened the email within 11 minutes — high intent signal. Call her now rather than waiting for the scheduled session. Suggested opener: reference her company size and the 30–40% lead leakage stat from the email.</p>
+        </div>
+        <div class="insight" style="background:rgba(29,158,117,0.1);color:#7FDDBA">
+          The entire journey — ad click to CRM record with scored lead, personalised email sent, and next action suggested — took under 6 minutes. No human was involved until this moment.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-insight">
+    <strong>Key insight:</strong> the window between a lead raising their hand and going cold is measured in minutes.<br>
+    AI closes that window automatically — around the clock, on every single lead.
+  </div>
+
+</div><!-- end section-wrap -->
+
+<script>
+// ── STAGE OVERVIEW TABS ──────────────────────────────────────
+let activeStage = null;
+function showStage(n) {
+  if (activeStage !== null) {
+    document.getElementById('tab' + activeStage).classList.remove('active');
+    document.getElementById('sp' + activeStage).classList.remove('show');
+  }
+  if (activeStage === n) { activeStage = null; return; }
+  document.getElementById('tab' + n).classList.add('active');
+  document.getElementById('sp' + n).classList.add('show');
+  activeStage = n;
+}
+
+// ── LIVE DEMO ────────────────────────────────────────────────
+let leadName = 'Sarah';
+let leadEmail = 'sarah@retailco.uk';
+let leadSize = '51–200 employees';
+let leadScore = 0;
+
+function goDemo(n) {
+  for (let i = 1; i <= 5; i++) {
+    const d = document.getElementById('d' + i);
+    const np = document.getElementById('n' + i);
+    d.style.display = i === n ? 'block' : 'none';
+    np.className = 'np' + (i === n ? ' active' : i < n ? ' done' : '');
+  }
+  if (n === 4 || n === 5) updatePersonalisation();
+  document.getElementById('d' + n).scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function updatePersonalisation() {
+  leadName  = document.getElementById('fname').value   || 'Sarah';
+  leadEmail = document.getElementById('femail').value  || 'sarah@retailco.uk';
+  const sizeMap = ['','1–10 employees','11–50 employees','51–200 employees','201–500 employees','500+ employees'];
+  leadSize  = sizeMap[document.getElementById('fsize').value] || '51–200 employees';
+
+  ['email-name','email-name2','crm-name'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = id === 'crm-name' ? leadName + ' Mitchell' : leadName;
+  });
+  ['email-to','crm-email'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = leadEmail;
+  });
+  const sizeEl = document.getElementById('email-size');
+  if (sizeEl) sizeEl.textContent = leadSize;
+  const crmSz = document.getElementById('crm-size');
+  if (crmSz) crmSz.textContent = leadSize;
+
+  const crmScoreEl = document.getElementById('crm-score');
+  if (crmScoreEl) crmScoreEl.textContent = leadScore + ' / 100 — ' + (leadScore >= 80 ? 'HOT' : leadScore >= 40 ? 'WARM' : 'COLD');
+  const crmAction = document.getElementById('crm-action');
+  if (crmAction) {
+    if (leadScore >= 80) {
+      crmAction.textContent = leadName + ' opened the email within 11 minutes — high intent signal. Call ' + leadName + ' now rather than waiting for the scheduled session. Suggested opener: reference the company size and the 30–40% lead leakage stat from the email.';
+    } else if (leadScore >= 40) {
+      crmAction.textContent = leadName + ' has opened 2 of 5 nurture emails. Engagement is building — consider a personal outreach message this week referencing their challenge around ' + (document.getElementById('fchallenge').value === 'convert' ? 'converting leads' : 'their marketing goals') + '.';
+    } else {
+      crmAction.textContent = leadName + ' has not opened the follow-up email yet. Keep them on the monthly newsletter. If they return to the site and visit the pricing page, their score will update automatically.';
+    }
+  }
+}
+
+function submitLead() {
+  const email     = document.getElementById('femail').value || '';
+  const size      = parseInt(document.getElementById('fsize').value);
+  const challenge = document.getElementById('fchallenge').value;
+  const freeProviders = ['gmail','hotmail','yahoo','outlook','icloud'];
+  const domain    = email.split('@')[1] || '';
+  const isFree    = freeProviders.some(p => domain.toLowerCase().includes(p));
+
+  const sizePoints = [0, 4, 10, 18, 25, 30];
+  const challengePts = (challenge === 'leads' || challenge === 'convert') ? 20 : 10;
+  const emailPts     = isFree ? -15 : 25;
+
+  const criteria = [
+    { label: 'Business email address', pass: !isFree, pts: isFree ? -15 : 25 },
+    { label: 'Company size signal',    pass: size >= 3, pts: sizePoints[size] },
+    { label: 'High-value challenge',   pass: challenge === 'leads' || challenge === 'convert', pts: challengePts },
+    { label: 'Full form completed',    pass: true, pts: 5 },
+  ];
+
+  const total = Math.max(0, Math.min(100, emailPts + sizePoints[size] + challengePts + 5));
+  leadScore = total;
+
+  const wrap = document.getElementById('score-wrap');
+  wrap.style.display = 'block';
+
+  const tag     = document.getElementById('score-tag');
+  const bar     = document.getElementById('score-bar');
+  const numEl   = document.getElementById('score-num');
+  const grid    = document.getElementById('crit-grid');
+  const box     = document.getElementById('routing-box');
+  const rtxt    = document.getElementById('routing-text');
+  const insight = document.getElementById('score-insight');
+  const toS4    = document.getElementById('to-stage4');
+
+  const barColour = total >= 80 ? '#C0392B' : total >= 40 ? '#D4920A' : '#6C4FBF';
+  bar.style.background = barColour;
+  tag.textContent = 'Calculating...';
+  tag.className   = 'tag';
+
+  let cur = 0;
+  const iv = setInterval(() => {
+    cur = Math.min(cur + 2, total);
+    bar.style.width  = cur + '%';
+    numEl.textContent = 'Score: ' + cur + ' / 100';
+    if (cur >= total) {
+      clearInterval(iv);
+      tag.className = 'tag ' + (total >= 80 ? 'tag-hot' : total >= 40 ? 'tag-warm' : 'tag-cold');
+      tag.textContent = total >= 80 ? 'HOT LEAD' : total >= 40 ? 'WARM LEAD' : 'COLD LEAD';
+
+      grid.innerHTML = criteria.map(c =>
+        `<div class="crit-row ${c.pass ? 'pass' : 'fail'}">
+          ${c.pass ? '✓' : '✗'} ${c.label}: ${c.pts > 0 ? '+' : ''}${c.pts} pts
+        </div>`).join('');
+
+      if (total >= 80) {
+        rtxt.textContent = 'Senior sales rep notified via Slack instantly. Task created: call within 15 minutes. Personalised email sent in under 4 minutes.';
+        box.style.borderColor = 'rgba(192,57,43,0.35)';
+        insight.textContent = 'A business email combined with a company of 51 or more employees and a conversion-focused challenge puts this lead in the top tier. AI routes it to your best closer before they have even left the landing page.';
+      } else if (total >= 40) {
+        rtxt.textContent = document.getElementById('fname').value + ' has been enrolled in a 5-email nurture sequence starting immediately. First email sends in 4 minutes. Sales team notified if 3+ emails are opened.';
+        box.style.borderColor = 'rgba(212,146,10,0.35)';
+        insight.textContent = 'This lead has genuine potential but not enough signals for direct sales contact yet. The nurture sequence builds trust over 10 to 14 days before a human steps in.';
+      } else {
+        rtxt.textContent = document.getElementById('fname').value + ' has been added to the monthly newsletter. No sales contact will be made. Score updates automatically if they return and visit the pricing page.';
+        box.style.borderColor = 'rgba(136,136,170,0.2)';
+        insight.textContent = 'A free email address and small company size suggest this lead is unlikely to convert in the short term. Keeping them on a newsletter costs almost nothing and keeps the door open.';
+      }
+      box.style.display     = 'block';
+      insight.style.display = 'block';
+      toS4.style.display    = 'block';
+    }
+  }, 25);
+}
+</script>
+
+</body>
+</html>
